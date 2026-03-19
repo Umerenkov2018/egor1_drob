@@ -1,0 +1,1744 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>дроби.учись</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+  :root {
+    --bg: #0A0A08;
+    --card: #111110;
+    --gold: #C9A84C;
+    --gold-l: #E8C96A;
+    --green: #4CAF7A;
+    --yellow: #E8B84B;
+    --red: #E05555;
+    --border: #2A2A26;
+    --text: #E8E6DF;
+    --text-dim: #7A7870;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    min-height: 100vh;
+    padding-bottom: 40px;
+  }
+
+  /* HEADER */
+  header {
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .app-title {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--gold);
+    letter-spacing: 1px;
+    flex-shrink: 0;
+  }
+
+  .difficulty-selector {
+    display: flex;
+    gap: 4px;
+    background: #0E0E0C;
+    border-radius: 8px;
+    padding: 3px;
+  }
+
+  .diff-btn {
+    padding: 5px 12px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    background: transparent;
+    color: var(--text-dim);
+    transition: all 0.2s;
+  }
+
+  .diff-btn.active {
+    background: var(--gold);
+    color: #0A0A08;
+  }
+
+  .diff-btn:hover:not(.active) {
+    color: var(--text);
+  }
+
+  .stats-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-left: auto;
+    flex-wrap: wrap;
+  }
+
+  .stat-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .stat-item .val {
+    color: var(--gold-l);
+  }
+
+  .level-badge {
+    background: linear-gradient(135deg, var(--gold), var(--gold-l));
+    color: #0A0A08;
+    font-weight: 800;
+    font-size: 12px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    letter-spacing: 0.5px;
+  }
+
+  .streak-display {
+    color: #FF8C42;
+    font-weight: 700;
+  }
+
+  .reset-btn {
+    background: transparent;
+    border: 1px solid #3A3A36;
+    color: var(--text-dim);
+    border-radius: 8px;
+    padding: 4px 10px;
+    font-size: 18px;
+    cursor: pointer;
+    transition: all 0.2s;
+    line-height: 1;
+    margin-left: 4px;
+  }
+  .reset-btn:hover { border-color: var(--red); color: var(--red); }
+
+  /* TOPIC NAV */
+  .topic-nav {
+    display: flex;
+    gap: 8px;
+    padding: 14px 20px;
+    overflow-x: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+
+  .topic-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 10px 14px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+    flex-shrink: 0;
+    min-width: 100px;
+    color: var(--text);
+  }
+
+  .topic-btn:hover {
+    border-color: var(--gold);
+    background: #18180F;
+  }
+
+  .topic-btn.active {
+    border-color: var(--gold);
+    background: rgba(201, 168, 76, 0.1);
+  }
+
+  .topic-icon { font-size: 22px; }
+  .topic-name { font-size: 11px; font-weight: 600; text-align: center; line-height: 1.3; }
+  .topic-progress { font-size: 11px; color: var(--text-dim); }
+  .topic-progress.good { color: var(--green); }
+  .topic-progress.ok   { color: var(--yellow); }
+  .topic-progress.bad  { color: var(--red); }
+
+  /* MAIN CONTENT */
+  main {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+
+  /* EXERCISE CARD */
+  .exercise-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 20px;
+  }
+
+  .exercise-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 20px;
+  }
+
+  .exercise-title {
+    font-size: 13px;
+    color: var(--text-dim);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .hint-btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--gold);
+    padding: 5px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 13px;
+    transition: all 0.2s;
+  }
+
+  .hint-btn:hover { background: rgba(201,168,76,0.1); }
+
+  .hint-box {
+    background: rgba(201, 168, 76, 0.08);
+    border: 1px solid rgba(201, 168, 76, 0.3);
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-bottom: 18px;
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--text);
+    display: none;
+  }
+
+  .hint-box.visible { display: block; }
+
+  /* FRACTION DISPLAY */
+  .fraction {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    vertical-align: middle;
+    margin: 0 2px;
+    line-height: 1.1;
+  }
+
+  .fraction .num {
+    border-bottom: 2px solid currentColor;
+    padding: 0 3px 2px;
+    font-weight: 700;
+  }
+
+  .fraction .den {
+    padding: 2px 3px 0;
+    font-weight: 700;
+  }
+
+  .question-text {
+    font-size: 22px;
+    text-align: center;
+    margin: 16px 0;
+    min-height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  /* CANVAS NUMBER LINE */
+  .canvas-wrap {
+    position: relative;
+    margin: 20px 0;
+  }
+
+  #numberLineCanvas {
+    width: 100%;
+    height: 110px;
+    cursor: crosshair;
+    border-radius: 8px;
+    display: block;
+  }
+
+  /* VISUAL BAR */
+  .fraction-bar {
+    display: flex;
+    gap: 3px;
+    justify-content: center;
+    margin: 14px 0;
+    flex-wrap: wrap;
+  }
+
+  .bar-cell {
+    height: 36px;
+    border-radius: 6px;
+    border: 2px solid var(--border);
+    transition: background 0.3s;
+  }
+
+  .bar-cell.filled {
+    background: var(--gold);
+    border-color: var(--gold-l);
+  }
+
+  .bar-cell.empty {
+    background: #1A1A18;
+  }
+
+  /* MULTIPLE CHOICE */
+  .options-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin: 16px 0;
+  }
+
+  .option-btn {
+    background: #0E0E0C;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    cursor: pointer;
+    font-size: 20px;
+    color: var(--text);
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 64px;
+  }
+
+  .option-btn:hover:not(:disabled) {
+    border-color: var(--gold);
+    background: #18180F;
+  }
+
+  .option-btn.correct {
+    border-color: var(--green);
+    background: rgba(76,175,122,0.15);
+    color: var(--green);
+  }
+
+  .option-btn.wrong {
+    border-color: var(--red);
+    background: rgba(224,85,85,0.12);
+    color: var(--red);
+  }
+
+  .option-btn:disabled { cursor: default; }
+
+  /* COMPARE BUTTONS */
+  .compare-btns {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin: 16px 0;
+  }
+
+  .cmp-btn {
+    width: 64px;
+    height: 64px;
+    font-size: 28px;
+    background: #0E0E0C;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    cursor: pointer;
+    color: var(--text);
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .cmp-btn:hover:not(:disabled) {
+    border-color: var(--gold);
+    background: #18180F;
+  }
+
+  .cmp-btn.correct {
+    border-color: var(--green);
+    background: rgba(76,175,122,0.15);
+  }
+
+  .cmp-btn.wrong {
+    border-color: var(--red);
+    background: rgba(224,85,85,0.12);
+  }
+
+  /* INPUT FIELDS */
+  .answer-inputs {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin: 16px 0;
+    flex-wrap: wrap;
+  }
+
+  .fraction-input-group {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .fraction-input {
+    width: 64px;
+    height: 44px;
+    background: #0E0E0C;
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-size: 20px;
+    font-weight: 700;
+    text-align: center;
+    transition: border 0.2s;
+    outline: none;
+  }
+
+  .fraction-input:focus {
+    border-color: var(--gold);
+  }
+
+  .fraction-line {
+    width: 64px;
+    height: 2px;
+    background: var(--text-dim);
+    border-radius: 2px;
+  }
+
+  .submit-btn {
+    padding: 10px 22px;
+    background: var(--gold);
+    border: none;
+    border-radius: 10px;
+    color: #0A0A08;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .submit-btn:hover {
+    background: var(--gold-l);
+    transform: translateY(-1px);
+  }
+
+  /* FEEDBACK */
+  .feedback {
+    border-radius: 10px;
+    padding: 12px 16px;
+    margin: 14px 0;
+    font-size: 15px;
+    font-weight: 600;
+    display: none;
+  }
+
+  .feedback.correct {
+    background: rgba(76,175,122,0.15);
+    border: 1px solid var(--green);
+    color: var(--green);
+    display: block;
+  }
+
+  .feedback.wrong {
+    background: rgba(224,85,85,0.12);
+    border: 1px solid var(--red);
+    color: var(--red);
+    display: block;
+  }
+
+  /* ACTION BUTTONS */
+  .action-btns {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin-top: 16px;
+    flex-wrap: wrap;
+  }
+
+  .next-btn {
+    padding: 11px 24px;
+    background: var(--gold);
+    border: none;
+    border-radius: 10px;
+    color: #0A0A08;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: none;
+  }
+
+  .next-btn:hover {
+    background: var(--gold-l);
+    transform: translateY(-1px);
+  }
+
+  .next-btn.visible { display: inline-flex; align-items: center; gap: 6px; }
+
+  .skip-btn {
+    padding: 11px 18px;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text-dim);
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .skip-btn:hover { color: var(--text); border-color: #4A4A46; }
+
+  /* COMPARE FRACTIONS SIDE BY SIDE */
+  .compare-fractions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    font-size: 28px;
+    margin: 10px 0;
+  }
+
+  .compare-bars {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    margin: 10px 0;
+    flex-wrap: wrap;
+  }
+
+  .compare-bar-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: var(--text-dim);
+  }
+
+  /* PROGRESS SECTION */
+  .progress-section {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-top: 20px;
+  }
+
+  @media (max-width: 900px) {
+    .topic-nav { gap: 6px; }
+    .topic-btn { min-width: 80px; padding: 10px 10px; }
+    .topic-icon { font-size: 20px; }
+  }
+
+  @media (max-width: 600px) {
+    .progress-section { grid-template-columns: 1fr; }
+    .stats-row { flex-wrap: wrap; gap: 6px; }
+  }
+
+  .section-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+  }
+
+  .section-title {
+    font-size: 13px;
+    color: var(--text-dim);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 16px;
+  }
+
+  /* ACHIEVEMENTS */
+  .achievements-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+
+  .achievement {
+    background: #0E0E0C;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 8px;
+    text-align: center;
+    transition: all 0.3s;
+    opacity: 0.35;
+  }
+
+  .achievement.earned {
+    opacity: 1;
+    border-color: var(--gold);
+    background: rgba(201,168,76,0.07);
+  }
+
+  .achievement-icon { font-size: 22px; margin-bottom: 4px; }
+
+  .achievement-name {
+    font-size: 11px;
+    color: var(--text-dim);
+    line-height: 1.3;
+    font-weight: 600;
+  }
+
+  .achievement.earned .achievement-name {
+    color: var(--gold-l);
+  }
+
+  /* FLOATING XP ANIMATION */
+  .xp-float {
+    position: fixed;
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--gold-l);
+    pointer-events: none;
+    z-index: 9999;
+    animation: floatUp 1.2s ease-out forwards;
+  }
+
+  @keyframes floatUp {
+    0% { opacity: 1; transform: translateY(0) scale(1); }
+    100% { opacity: 0; transform: translateY(-80px) scale(1.3); }
+  }
+
+  /* ACHIEVEMENT TOAST */
+  .toast {
+    position: fixed;
+    right: -320px;
+    top: 80px;
+    background: var(--card);
+    border: 1px solid var(--gold);
+    border-radius: 14px;
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    z-index: 9998;
+    max-width: 280px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+    transition: right 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+
+  .toast.show { right: 20px; }
+
+  .toast-icon { font-size: 28px; }
+
+  .toast-content .toast-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--gold-l);
+    margin-bottom: 2px;
+  }
+
+  .toast-content .toast-desc {
+    font-size: 12px;
+    color: var(--text-dim);
+  }
+
+  /* CHART */
+  #progressChart { max-height: 200px; }
+
+  /* RESULT DISPLAY */
+  .result-fraction {
+    font-size: 32px;
+    color: var(--gold-l);
+  }
+
+  /* XP Bar */
+  .xp-bar-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .xp-bar {
+    width: 80px;
+    height: 6px;
+    background: var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .xp-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold), var(--gold-l));
+    border-radius: 3px;
+    transition: width 0.4s ease;
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="app-title">дроби.учись</div>
+
+  <div class="difficulty-selector">
+    <button class="diff-btn active" data-diff="easy" onclick="setDifficulty('easy')">Легко</button>
+    <button class="diff-btn" data-diff="medium" onclick="setDifficulty('medium')">Средне</button>
+    <button class="diff-btn" data-diff="hard" onclick="setDifficulty('hard')">Сложно</button>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-item">
+      <span>⭐</span><span class="val" id="starCount">0</span>
+    </div>
+    <div class="stat-item xp-bar-wrap">
+      <span>⚡</span><span class="val" id="xpCount">0</span>
+      <div class="xp-bar"><div class="xp-bar-fill" id="xpBarFill" style="width:0%"></div></div>
+    </div>
+    <div class="level-badge" id="levelBadge">Ур.1</div>
+    <div class="stat-item streak-display" id="streakDisplay" style="display:none">
+      🔥 <span id="streakCount">0</span>
+    </div>
+    <button class="reset-btn" onclick="confirmReset()" title="Сбросить прогресс">↺</button>
+  </div>
+</header>
+
+<!-- TOPIC NAV -->
+<div class="topic-nav" id="topicNav">
+  <button class="topic-btn active" data-topic="numberline" onclick="selectTopic('numberline')">
+    <span class="topic-icon">📏</span>
+    <span class="topic-name">Числовая прямая</span>
+    <span class="topic-progress" id="prog-numberline">0/0</span>
+  </button>
+  <button class="topic-btn" data-topic="whatfrac" onclick="selectTopic('whatfrac')">
+    <span class="topic-icon">🍕</span>
+    <span class="topic-name">Что такое дробь</span>
+    <span class="topic-progress" id="prog-whatfrac">0/0</span>
+  </button>
+  <button class="topic-btn" data-topic="compare" onclick="selectTopic('compare')">
+    <span class="topic-icon">⚖️</span>
+    <span class="topic-name">Сравнение дробей</span>
+    <span class="topic-progress" id="prog-compare">0/0</span>
+  </button>
+  <button class="topic-btn" data-topic="add" onclick="selectTopic('add')">
+    <span class="topic-icon">➕</span>
+    <span class="topic-name">Сложение дробей</span>
+    <span class="topic-progress" id="prog-add">0/0</span>
+  </button>
+  <button class="topic-btn" data-topic="sub" onclick="selectTopic('sub')">
+    <span class="topic-icon">➖</span>
+    <span class="topic-name">Вычитание дробей</span>
+    <span class="topic-progress" id="prog-sub">0/0</span>
+  </button>
+  <button class="topic-btn" data-topic="reduce" onclick="selectTopic('reduce')">
+    <span class="topic-icon">✂️</span>
+    <span class="topic-name">Сокращение дробей</span>
+    <span class="topic-progress" id="prog-reduce">0/0</span>
+  </button>
+</div>
+
+<!-- MAIN -->
+<main>
+  <!-- EXERCISE CARD -->
+  <div class="exercise-card" id="exerciseCard">
+    <div class="exercise-header">
+      <div class="exercise-title" id="exerciseTitle">Числовая прямая</div>
+      <button class="hint-btn" onclick="toggleHint()">💡 Подсказка</button>
+    </div>
+
+    <div class="hint-box" id="hintBox"></div>
+
+    <div id="exerciseBody"></div>
+
+    <div class="feedback" id="feedback"></div>
+
+    <div class="action-btns">
+      <button class="next-btn" id="nextBtn" onclick="nextQuestion()">Следующее →</button>
+      <button class="skip-btn" onclick="skipQuestion()">Другое задание</button>
+    </div>
+  </div>
+
+  <!-- PROGRESS SECTION -->
+  <div class="progress-section">
+    <div class="section-card">
+      <div class="section-title">📊 Прогресс по темам</div>
+      <canvas id="progressChart"></canvas>
+    </div>
+    <div class="section-card">
+      <div class="section-title">🏆 Достижения</div>
+      <div class="achievements-grid" id="achievementsGrid"></div>
+    </div>
+  </div>
+</main>
+
+<!-- TOAST CONTAINER -->
+<div id="toastContainer"></div>
+
+<script>
+// ===================== MATH HELPERS =====================
+function gcd(a, b) {
+  a = Math.abs(a); b = Math.abs(b);
+  while (b) { let t = b; b = a % b; a = t; }
+  return a;
+}
+
+function lcm(a, b) {
+  return Math.abs(a * b) / gcd(a, b);
+}
+
+function simplifyFraction(n, d) {
+  if (d === 0) return [n, d];
+  const g = gcd(Math.abs(n), Math.abs(d));
+  return [n / g, d / g];
+}
+
+function addFractions(n1, d1, n2, d2) {
+  const l = lcm(d1, d2);
+  const num = n1 * (l / d1) + n2 * (l / d2);
+  return simplifyFraction(num, l);
+}
+
+function subFractions(n1, d1, n2, d2) {
+  const l = lcm(d1, d2);
+  const num = n1 * (l / d1) - n2 * (l / d2);
+  return simplifyFraction(num, l);
+}
+
+function fractionEqual(n1, d1, n2, d2) {
+  return n1 * d2 === n2 * d1;
+}
+
+function randInt(min, max) {
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+function pick(arr) {
+  return arr[Math.floor(Math.random() * arr.length)];
+}
+
+// ===================== FRACTION HTML =====================
+function fracHTML(n, d, cls = '') {
+  return `<span class="fraction ${cls}"><span class="num">${n}</span><span class="den">${d}</span></span>`;
+}
+
+// ===================== STATE =====================
+const TOPICS = ['numberline', 'whatfrac', 'compare', 'add', 'sub', 'reduce'];
+const TOPIC_NAMES = {
+  numberline: 'Числовая прямая',
+  whatfrac: 'Что такое дробь',
+  compare: 'Сравнение',
+  add: 'Сложение',
+  sub: 'Вычитание',
+  reduce: 'Сокращение'
+};
+
+const ACHIEVEMENTS_DEF = [
+  { id: 'first', icon: '🌟', name: 'Первый ответ!' },
+  { id: 'streak3', icon: '🔥', name: 'Серия 3' },
+  { id: 'streak5', icon: '🔥🔥', name: 'Серия 5' },
+  { id: 'streak10', icon: '💥', name: 'Серия 10' },
+  { id: 'total10', icon: '📚', name: '10 заданий' },
+  { id: 'total50', icon: '🎓', name: '50 заданий' },
+  { id: 'alltopics', icon: '🗺️', name: 'Все темы' },
+  { id: 'stars5', icon: '⭐⭐', name: '5 звёзд' },
+  { id: 'level3', icon: '🚀', name: 'Уровень 3' },
+];
+
+const defaultState = () => ({
+  difficulty: 'easy',
+  stars: 0,
+  xp: 0,
+  level: 1,
+  streak: 0,
+  maxStreak: 0,
+  currentTopic: 'numberline',
+  topicsTriedSet: [],
+  totalAnswered: 0,
+  progress: {
+    numberline: { correct: 0, total: 0 },
+    whatfrac: { correct: 0, total: 0 },
+    compare: { correct: 0, total: 0 },
+    add: { correct: 0, total: 0 },
+    sub: { correct: 0, total: 0 },
+    reduce: { correct: 0, total: 0 },
+  },
+  achievements: [],
+});
+
+let state = defaultState();
+
+function loadState() {
+  try {
+    const saved = JSON.parse(localStorage.getItem('drobi_state_v2') || 'null');
+    if (!saved) return;
+    const def = defaultState();
+    Object.assign(state, saved);
+    // Deep merge progress
+    state.progress = Object.assign(def.progress, saved.progress || {});
+    if (!state.topicsTriedSet) state.topicsTriedSet = [];
+    if (!state.achievements) state.achievements = [];
+    if (!state.totalAnswered) state.totalAnswered = 0;
+  } catch(e) {}
+}
+
+let saveTimer = null;
+function saveState() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(_doSave, 600);
+}
+
+function _doSave() {
+  try {
+    localStorage.setItem('drobi_state_v2', JSON.stringify(state));
+  } catch(e) {}
+}
+
+document.addEventListener('visibilitychange', () => { if (document.hidden) _doSave(); });
+window.addEventListener('pagehide', _doSave);
+
+function confirmReset() {
+  if (!confirm('Сбросить весь прогресс и опыт? Это действие нельзя отменить.')) return;
+  state.stars = 0;
+  state.xp = 0;
+  state.level = 1;
+  state.streak = 0;
+  state.maxStreak = 0;
+  state.achievements = [];
+  Object.keys(state.progress).forEach(k => {
+    state.progress[k] = { correct: 0, total: 0 };
+  });
+  _doSave();
+  updateHeader();
+  updateProgressDisplay();
+  updateChart();
+  renderAchievements();
+  selectTopic(state.currentTopic);
+}
+
+// ===================== DIFFICULTY =====================
+function getDenominators() {
+  if (state.difficulty === 'easy') return [2, 3, 4, 5];
+  if (state.difficulty === 'medium') return [2, 3, 4, 5, 6, 8];
+  return [2, 3, 4, 5, 6, 7, 8, 9, 10, 12];
+}
+
+function setDifficulty(d) {
+  state.difficulty = d;
+  document.querySelectorAll('.diff-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.diff === d);
+  });
+  saveState();
+  generateQuestion();
+}
+
+// ===================== CURRENT QUESTION =====================
+let currentQ = {};
+
+// ===================== TOPIC SELECTION =====================
+function selectTopic(topic) {
+  state.currentTopic = topic;
+  if (!state.topicsTriedSet.includes(topic)) {
+    state.topicsTriedSet.push(topic);
+  }
+  document.querySelectorAll('.topic-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.topic === topic);
+  });
+  document.getElementById('exerciseTitle').textContent = {
+    numberline: '📏 Числовая прямая',
+    whatfrac: '🍕 Что такое дробь',
+    compare: '⚖️ Сравнение дробей',
+    add: '➕ Сложение дробей',
+    sub: '➖ Вычитание дробей',
+    reduce: '✂️ Сокращение дробей',
+  }[topic];
+  saveState();
+  generateQuestion();
+}
+
+// ===================== GENERATE QUESTION =====================
+function generateQuestion() {
+  // Reset UI
+  const fb = document.getElementById('feedback');
+  fb.className = 'feedback';
+  fb.textContent = '';
+  const nextBtn = document.getElementById('nextBtn');
+  nextBtn.className = 'next-btn';
+  document.getElementById('hintBox').className = 'hint-box';
+
+  const topic = state.currentTopic;
+  const body = document.getElementById('exerciseBody');
+  body.innerHTML = '';
+
+  if (topic === 'numberline') generateNumberLine(body);
+  else if (topic === 'whatfrac') generateWhatFrac(body);
+  else if (topic === 'compare') generateCompare(body);
+  else if (topic === 'add') generateArith(body, 'add');
+  else if (topic === 'sub') generateArith(body, 'sub');
+  else if (topic === 'reduce') generateReduce(body);
+
+  updateProgressDisplay();
+  updateChart();
+}
+
+// ===================== TOPIC: NUMBER LINE =====================
+function generateNumberLine(body) {
+  const dens = getDenominators();
+  const den = pick(dens);
+  let num;
+  do { num = randInt(1, den - 1); } while (num >= den);
+
+  currentQ = { type: 'numberline', num, den, answered: false };
+
+  const hintBox = document.getElementById('hintBox');
+  hintBox.textContent = `💡 Дробь ${num}/${den} значит: раздели отрезок от 0 до 1 мысленно на ${den} равных части и отсчитай ${num} таких частей от нуля.`;
+
+  body.innerHTML = `
+    <div style="text-align:center; margin-bottom:10px; font-size:18px;">
+      Отметь дробь ${fracHTML(num, den)} на числовой прямой
+    </div>
+    <div class="canvas-wrap">
+      <canvas id="numberLineCanvas"></canvas>
+    </div>
+    <div style="text-align:center; font-size:13px; color:var(--text-dim); margin-top:6px;">
+      Нажми на нужное место на прямой
+    </div>
+  `;
+
+  requestAnimationFrame(() => {
+    drawNumberLine(false, -1, -1);
+    const canvas = document.getElementById('numberLineCanvas');
+    canvas.addEventListener('click', onNumberLineClick);
+    canvas.addEventListener('touchend', onNumberLineTouchEnd, { passive: false });
+  });
+}
+
+function drawNumberLine(showResult, clickX, correctX) {
+  const canvas = document.getElementById('numberLineCanvas');
+  if (!canvas) return;
+  canvas.width = canvas.offsetWidth;
+  canvas.height = 110;
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width;
+  const H = canvas.height;
+  const pad = 40;
+  const lineY = 65;
+
+  ctx.clearRect(0, 0, W, H);
+
+  // Main line
+  ctx.strokeStyle = '#4A4A46';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(pad, lineY);
+  ctx.lineTo(W - pad, lineY);
+  ctx.stroke();
+
+  // Arrows
+  ctx.fillStyle = '#4A4A46';
+  ctx.beginPath();
+  ctx.moveTo(W - pad, lineY);
+  ctx.lineTo(W - pad - 8, lineY - 5);
+  ctx.lineTo(W - pad - 8, lineY + 5);
+  ctx.fill();
+
+  const { num, den } = currentQ;
+  const lineLen = W - 2 * pad;
+
+  // Fixed tick marks — 10 equal segments, no labels except endpoints
+  const TICKS = 10;
+  for (let i = 0; i <= TICKS; i++) {
+    const x = pad + (i / TICKS) * lineLen;
+    const isEnd = i === 0 || i === TICKS;
+    ctx.strokeStyle = isEnd ? '#7A7870' : '#3A3A36';
+    ctx.lineWidth = isEnd ? 2.5 : 1.5;
+    ctx.beginPath();
+    ctx.moveTo(x, lineY - (isEnd ? 10 : 6));
+    ctx.lineTo(x, lineY + (isEnd ? 10 : 6));
+    ctx.stroke();
+
+    if (isEnd) {
+      ctx.fillStyle = '#9A9890';
+      ctx.font = 'bold 14px Segoe UI';
+      ctx.textAlign = 'center';
+      ctx.fillText(i === 0 ? '0' : '1', x, lineY + 26);
+    }
+  }
+
+  if (showResult) {
+    // Show clicked pos
+    if (clickX >= 0) {
+      const isCorrect = Math.abs(clickX - correctX) < lineLen * 0.06;
+      ctx.fillStyle = isCorrect ? '#4CAF7A' : '#E05555';
+      ctx.beginPath();
+      ctx.arc(clickX, lineY, 9, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (!isCorrect) {
+        // Show correct position in green
+        ctx.fillStyle = '#4CAF7A';
+        ctx.beginPath();
+        ctx.arc(correctX, lineY, 9, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#4CAF7A';
+        ctx.font = '12px Segoe UI';
+        ctx.textAlign = 'center';
+        ctx.fillText('✓', correctX, lineY - 16);
+      }
+    }
+  }
+}
+
+function onNumberLineTouchEnd(e) {
+  e.preventDefault(); // prevent delayed click firing too
+  if (!e.changedTouches.length) return;
+  const touch = e.changedTouches[0];
+  onNumberLinePoint(touch.clientX);
+}
+
+function onNumberLineClick(e) {
+  if (currentQ.answered) return;
+  // ignore if this click was preceded by a touch (already handled)
+  if (e.sourceCapabilities && !e.sourceCapabilities.firesTouchEvents) {
+    onNumberLinePoint(e.clientX);
+  } else if (!e.sourceCapabilities) {
+    onNumberLinePoint(e.clientX);
+  }
+}
+
+function onNumberLinePoint(clientX) {
+  if (currentQ.answered) return;
+  const canvas = document.getElementById('numberLineCanvas');
+  const rect = canvas.getBoundingClientRect();
+  const scaleX = canvas.width / rect.width;
+  const clickX = (clientX - rect.left) * scaleX;
+
+  const pad = 40;
+  const lineLen = canvas.width - 2 * pad;
+  const { num, den } = currentQ;
+  const correctX = pad + (num / den) * lineLen;
+
+  const isCorrect = Math.abs(clickX - correctX) < lineLen * 0.06;
+  currentQ.answered = true;
+
+  drawNumberLine(true, clickX, correctX);
+  handleAnswer(isCorrect, isCorrect ? `Правильно! ${num}/${den} — это именно то место!` : `Не совсем. ${num}/${den} = ${num} части из ${den}. Зелёная точка показывает правильный ответ.`);
+}
+
+// ===================== TOPIC: WHAT IS FRACTION =====================
+function generateWhatFrac(body) {
+  const dens = getDenominators();
+  const den = pick(dens);
+  const num = randInt(1, den - 1);
+
+  currentQ = { type: 'whatfrac', num, den, answered: false };
+
+  const hintBox = document.getElementById('hintBox');
+  hintBox.textContent = `💡 Дробь ${num}/${den} означает: разделили на ${den} равных частей и взяли ${num} таких частей. Смотри на закрашенные клетки в полоске!`;
+
+  // Build visual bar
+  let barHTML = '<div class="fraction-bar" id="fracBar">';
+  const cellW = Math.min(40, Math.floor(280 / den));
+  for (let i = 0; i < den; i++) {
+    barHTML += `<div class="bar-cell ${i < num ? 'filled' : 'empty'}" style="width:${cellW}px"></div>`;
+  }
+  barHTML += '</div>';
+
+  // Generate 3 wrong options
+  const wrongSet = new Set();
+  const wrongOptions = [];
+  const attempts = 100;
+  let a = 0;
+  while (wrongOptions.length < 3 && a++ < attempts) {
+    let wn, wd;
+    const r = randInt(0, 2);
+    if (r === 0) { wn = num + pick([-1, 1, 2]); wd = den; }
+    else if (r === 1) { wn = num; wd = den + pick([-1, 1, 2]); }
+    else { wn = randInt(1, 8); wd = randInt(2, 8); }
+    if (wn < 1 || wd < 2 || wn >= wd) continue;
+    if (wn === num && wd === den) continue;
+    const key = `${wn}/${wd}`;
+    if (wrongSet.has(key)) continue;
+    wrongSet.add(key);
+    wrongOptions.push([wn, wd]);
+  }
+
+  // Shuffle all options
+  const allOptions = [[num, den], ...wrongOptions];
+  for (let i = allOptions.length - 1; i > 0; i--) {
+    const j = randInt(0, i);
+    [allOptions[i], allOptions[j]] = [allOptions[j], allOptions[i]];
+  }
+
+  let optHTML = '<div class="options-grid">';
+  allOptions.forEach(([on, od], idx) => {
+    optHTML += `<button class="option-btn" id="opt${idx}" onclick="checkWhatFrac(${idx},${on},${od})">${fracHTML(on, od)}</button>`;
+  });
+  optHTML += '</div>';
+
+  body.innerHTML = `
+    <div style="text-align:center; margin-bottom:8px; font-size:16px;">
+      Какая дробь показана на рисунке?
+    </div>
+    ${barHTML}
+    ${optHTML}
+  `;
+}
+
+function checkWhatFrac(idx, optN, optD) {
+  if (currentQ.answered) return;
+  currentQ.answered = true;
+  const { num, den } = currentQ;
+  const isCorrect = (optN === num && optD === den);
+
+  document.querySelectorAll('.option-btn').forEach((btn, i) => {
+    btn.disabled = true;
+    if (btn.id === `opt${idx}`) {
+      btn.classList.add(isCorrect ? 'correct' : 'wrong');
+    }
+    if (!isCorrect && btn.textContent.includes(`${num}`) && btn.textContent.includes(`${den}`)) {
+      // highlight correct - check by regenerating
+    }
+  });
+
+  // Re-highlight correct option
+  if (!isCorrect) {
+    document.querySelectorAll('.option-btn').forEach(btn => {
+      const numEl = btn.querySelector('.num');
+      const denEl = btn.querySelector('.den');
+      if (numEl && denEl && parseInt(numEl.textContent) === num && parseInt(denEl.textContent) === den) {
+        btn.classList.add('correct');
+      }
+    });
+  }
+
+  handleAnswer(isCorrect,
+    isCorrect ? `Верно! Закрашено ${num} из ${den} частей — это ${num}/${den}!` :
+    `Неверно. Закрашено ${num} клеток из ${den}. Правильный ответ: ${num}/${den}.`
+  );
+}
+
+// ===================== TOPIC: COMPARE FRACTIONS =====================
+function generateCompare(body) {
+  const dens = getDenominators();
+  let d1 = pick(dens);
+  let d2 = pick(dens);
+  let n1 = randInt(1, d1 - 1);
+  let n2 = randInt(1, d2 - 1);
+
+  currentQ = { type: 'compare', n1, d1, n2, d2, answered: false };
+
+  const hintBox = document.getElementById('hintBox');
+  hintBox.textContent = `💡 Чтобы сравнить дроби, приведи их к общему знаменателю или переведи в десятичные числа. ${n1}/${d1} = ${(n1/d1).toFixed(3)}, а ${n2}/${d2} = ${(n2/d2).toFixed(3)}.`;
+
+  // Visual bars
+  function barHTML(n, d) {
+    const cellW = Math.min(32, Math.floor(140 / d));
+    let h = '<div class="fraction-bar" style="justify-content:flex-start; flex-wrap:nowrap">';
+    for (let i = 0; i < d; i++) {
+      h += `<div class="bar-cell ${i < n ? 'filled' : 'empty'}" style="width:${cellW}px; height:28px"></div>`;
+    }
+    return h + '</div>';
+  }
+
+  body.innerHTML = `
+    <div style="text-align:center; font-size:16px; margin-bottom:8px;">Сравни дроби:</div>
+    <div class="compare-fractions">
+      ${fracHTML(n1, d1)} <span style="color:var(--text-dim)">?</span> ${fracHTML(n2, d2)}
+    </div>
+    <div class="compare-bars">
+      <div class="compare-bar-wrap">
+        ${barHTML(n1, d1)}
+        <span>${n1}/${d1}</span>
+      </div>
+      <div class="compare-bar-wrap">
+        ${barHTML(n2, d2)}
+        <span>${n2}/${d2}</span>
+      </div>
+    </div>
+    <div class="compare-btns">
+      <button class="cmp-btn" id="cmpLt" onclick="checkCompare('<')">&lt;</button>
+      <button class="cmp-btn" id="cmpEq" onclick="checkCompare('=')">=</button>
+      <button class="cmp-btn" id="cmpGt" onclick="checkCompare('>')">&gt;</button>
+    </div>
+  `;
+}
+
+function checkCompare(sign) {
+  if (currentQ.answered) return;
+  currentQ.answered = true;
+  const { n1, d1, n2, d2 } = currentQ;
+  const v1 = n1 / d1, v2 = n2 / d2;
+  let correct;
+  if (Math.abs(v1 - v2) < 0.0001) correct = '=';
+  else if (v1 < v2) correct = '<';
+  else correct = '>';
+
+  const isCorrect = sign === correct;
+  const map = { '<': 'cmpLt', '=': 'cmpEq', '>': 'cmpGt' };
+
+  document.getElementById(map[sign]).classList.add(isCorrect ? 'correct' : 'wrong');
+  document.querySelectorAll('.cmp-btn').forEach(b => b.disabled = true);
+  if (!isCorrect) document.getElementById(map[correct]).classList.add('correct');
+
+  handleAnswer(isCorrect,
+    isCorrect ? `Правильно! ${n1}/${d1} ${correct} ${n2}/${d2}` :
+    `Неверно. ${n1}/${d1} = ${v1.toFixed(3)}, а ${n2}/${d2} = ${v2.toFixed(3)}. Правильный знак: ${correct}`
+  );
+}
+
+// ===================== TOPIC: ADD / SUB FRACTIONS =====================
+function generateArith(body, op) {
+  const dens = getDenominators();
+  let d1, d2, n1, n2;
+
+  if (state.difficulty === 'easy') {
+    d1 = d2 = pick(dens);
+    n1 = randInt(1, d1 - 1);
+    if (op === 'add') {
+      n2 = randInt(1, d1 - n1);
+    } else {
+      n2 = randInt(1, n1 - 1 || 1);
+      if (n2 >= n1) n2 = 1;
+    }
+  } else {
+    d1 = pick(dens);
+    d2 = pick(dens);
+    n1 = randInt(1, d1 - 1);
+    n2 = randInt(1, d2 - 1);
+    if (op === 'sub') {
+      // Ensure n1/d1 > n2/d2
+      while (n1 / d1 <= n2 / d2) {
+        n2 = randInt(1, d2 - 1);
+      }
+    }
+  }
+
+  let [ansN, ansD] = op === 'add' ? addFractions(n1, d1, n2, d2) : subFractions(n1, d1, n2, d2);
+  const opSign = op === 'add' ? '+' : '−';
+  const l = lcm(d1, d2);
+
+  currentQ = { type: op, n1, d1, n2, d2, ansN, ansD, answered: false };
+
+  const hintBox = document.getElementById('hintBox');
+  if (d1 === d2) {
+    hintBox.textContent = `💡 Знаменатели одинаковые (${d1}), поэтому просто ${op === 'add' ? 'сложи' : 'вычти'} числители: ${n1} ${opSign} ${n2} = ${n1 + (op === 'add' ? n2 : -n2)}, знаменатель остаётся ${d1}.`;
+  } else {
+    hintBox.textContent = `💡 Найди общий знаменатель: НОК(${d1}, ${d2}) = ${l}. Приведи дроби: ${n1}/${d1} = ${n1 * (l / d1)}/${l}, ${n2}/${d2} = ${n2 * (l / d2)}/${l}. Затем ${op === 'add' ? 'сложи' : 'вычти'} числители.`;
+  }
+
+  // Visual bars for easy mode (same denominator)
+  let barsHTML = '';
+  if (state.difficulty === 'easy' && d1 === d2) {
+    function miniBar(n, d) {
+      const cw = Math.min(28, Math.floor(160 / d));
+      let h = '<div class="fraction-bar" style="margin:6px auto; justify-content:center">';
+      for (let i = 0; i < d; i++) h += `<div class="bar-cell ${i < n ? 'filled' : 'empty'}" style="width:${cw}px; height:24px"></div>`;
+      return h + '</div>';
+    }
+    barsHTML = `<div style="display:flex;gap:20px;justify-content:center;align-items:center;flex-wrap:wrap;margin:10px 0">
+      <div style="text-align:center">${miniBar(n1, d1)}<div style="font-size:12px;color:var(--text-dim)">${n1}/${d1}</div></div>
+      <div style="font-size:22px;color:var(--text-dim)">${opSign}</div>
+      <div style="text-align:center">${miniBar(n2, d2)}<div style="font-size:12px;color:var(--text-dim)">${n2}/${d2}</div></div>
+    </div>`;
+  }
+
+  body.innerHTML = `
+    <div class="question-text">
+      ${fracHTML(n1, d1)} <span>${opSign}</span> ${fracHTML(n2, d2)} <span>=</span> <span style="color:var(--text-dim)">?</span>
+    </div>
+    ${barsHTML}
+    <div style="text-align:center; font-size:14px; color:var(--text-dim); margin-bottom:12px;">Введи ответ:</div>
+    <div class="answer-inputs">
+      <div class="fraction-input-group">
+        <input class="fraction-input" type="number" id="ansNum" min="0" max="999" placeholder="?" onkeydown="if(event.key==='Enter')checkArith()">
+        <div class="fraction-line"></div>
+        <input class="fraction-input" type="number" id="ansDen" min="1" max="999" placeholder="?" onkeydown="if(event.key==='Enter')checkArith()">
+      </div>
+      <button class="submit-btn" onclick="checkArith()">Проверить ✓</button>
+    </div>
+  `;
+
+  setTimeout(() => {
+    const el = document.getElementById('ansNum');
+    if (el) el.focus();
+  }, 100);
+}
+
+function checkArith() {
+  if (currentQ.answered) return;
+  const inN = parseInt(document.getElementById('ansNum').value);
+  const inD = parseInt(document.getElementById('ansDen').value);
+
+  if (isNaN(inN) || isNaN(inD) || inD === 0) {
+    showFeedback(false, 'Введи числитель и знаменатель!');
+    return;
+  }
+
+  const { ansN, ansD, n1, d1, n2, d2, type } = currentQ;
+  const isEquiv = fractionEqual(inN, inD, ansN, ansD);
+
+  if (isEquiv) {
+    currentQ.answered = true;
+    handleAnswer(true, `Правильно! ${n1}/${d1} ${type === 'add' ? '+' : '−'} ${n2}/${d2} = ${fracTextHTML(ansN, ansD)}`);
+  } else {
+    currentQ.answered = true;
+    handleAnswer(false, `Неверно. Правильный ответ: ${fracTextHTML(ansN, ansD)}`);
+  }
+}
+
+function fracTextHTML(n, d) {
+  const [sn, sd] = simplifyFraction(n, d);
+  return `${sn}/${sd}`;
+}
+
+// ===================== TOPIC: REDUCE FRACTIONS =====================
+function generateReduce(body) {
+  const dens = getDenominators();
+  // Pick a simplified fraction, then multiply by factor
+  const den = pick(dens);
+  const num = randInt(1, den - 1);
+  const [sn, sd] = simplifyFraction(num, den);
+  const maxFactor = state.difficulty === 'easy' ? 3 : state.difficulty === 'medium' ? 5 : 7;
+  const factor = randInt(2, maxFactor);
+  const bigN = sn * factor;
+  const bigD = sd * factor;
+
+  currentQ = { type: 'reduce', bigN, bigD, ansN: sn, ansD: sd, answered: false };
+
+  const hintBox = document.getElementById('hintBox');
+  hintBox.textContent = `💡 Найди НОД числителя и знаменателя: НОД(${bigN}, ${bigD}) = ${gcd(bigN, bigD)}. Раздели оба числа на НОД. Дробь сокращена, когда НОД = 1.`;
+
+  // Visual bar
+  const cellW = Math.min(32, Math.floor(280 / bigD));
+  let barHTML = '<div class="fraction-bar">';
+  for (let i = 0; i < bigD; i++) {
+    barHTML += `<div class="bar-cell ${i < bigN ? 'filled' : 'empty'}" style="width:${cellW}px"></div>`;
+  }
+  barHTML += '</div>';
+
+  body.innerHTML = `
+    <div style="text-align:center; font-size:18px; margin-bottom:8px;">
+      Сократи дробь ${fracHTML(bigN, bigD, 'result-fraction')}
+    </div>
+    ${barHTML}
+    <div style="text-align:center; font-size:14px; color:var(--text-dim); margin:12px 0 8px;">Введи сокращённую дробь:</div>
+    <div class="answer-inputs">
+      <div class="fraction-input-group">
+        <input class="fraction-input" type="number" id="ansNum" min="1" max="999" placeholder="?" onkeydown="if(event.key==='Enter')checkReduce()">
+        <div class="fraction-line"></div>
+        <input class="fraction-input" type="number" id="ansDen" min="1" max="999" placeholder="?" onkeydown="if(event.key==='Enter')checkReduce()">
+      </div>
+      <button class="submit-btn" onclick="checkReduce()">Проверить ✓</button>
+    </div>
+  `;
+
+  setTimeout(() => {
+    const el = document.getElementById('ansNum');
+    if (el) el.focus();
+  }, 100);
+}
+
+function checkReduce() {
+  if (currentQ.answered) return;
+  const inN = parseInt(document.getElementById('ansNum').value);
+  const inD = parseInt(document.getElementById('ansDen').value);
+
+  if (isNaN(inN) || isNaN(inD) || inD === 0 || inN < 1) {
+    showFeedback(false, 'Введи числитель и знаменатель!');
+    return;
+  }
+
+  const { bigN, bigD, ansN, ansD } = currentQ;
+  const isEquiv = fractionEqual(inN, inD, bigN, bigD);
+  const isFullyReduced = gcd(inN, inD) === 1;
+
+  currentQ.answered = true;
+
+  if (isEquiv && isFullyReduced) {
+    handleAnswer(true, `Отлично! ${bigN}/${bigD} = ${ansN}/${ansD} — дробь полностью сокращена!`);
+  } else if (isEquiv && !isFullyReduced) {
+    handleAnswer(false, `Почти! Дробь ${inN}/${inD} равна ${bigN}/${bigD}, но можно сократить ещё. НОД(${inN},${inD})=${gcd(inN,inD)}. Ответ: ${ansN}/${ansD}.`);
+  } else {
+    handleAnswer(false, `Неверно. ${bigN}/${bigD} сокращается до ${ansN}/${ansD}. НОД(${bigN},${bigD})=${gcd(bigN,bigD)}.`);
+  }
+}
+
+// ===================== HINT TOGGLE =====================
+function toggleHint() {
+  const hintBox = document.getElementById('hintBox');
+  hintBox.classList.toggle('visible');
+}
+
+// ===================== SKIP =====================
+function skipQuestion() {
+  generateQuestion();
+}
+
+// ===================== NEXT QUESTION =====================
+function nextQuestion() {
+  generateQuestion();
+}
+
+// ===================== HANDLE ANSWER =====================
+function handleAnswer(isCorrect, message) {
+  const topic = state.currentTopic;
+  state.progress[topic].total++;
+  state.totalAnswered++;
+
+  if (isCorrect) {
+    state.progress[topic].correct++;
+    state.streak++;
+    if (state.streak > state.maxStreak) state.maxStreak = state.streak;
+    const xpGain = 10 * Math.min(state.streak, 5);
+    state.xp += xpGain;
+
+    // Stars every 5 correct in streak
+    if (state.streak % 5 === 0) state.stars++;
+
+    // Level up
+    while (state.xp >= state.level * 100) {
+      state.xp -= state.level * 100;
+      state.level++;
+    }
+
+    showFeedback(true, '✓ ' + message);
+    spawnXPFloat(xpGain);
+  } else {
+    state.streak = 0;
+    showFeedback(false, '✗ ' + message);
+  }
+
+  checkAchievements();
+  updateStatsDisplay();
+  updateProgressDisplay();
+  updateChart();
+  saveState();
+
+  // Show next button
+  const nextBtn = document.getElementById('nextBtn');
+  nextBtn.className = 'next-btn visible';
+}
+
+function showFeedback(isCorrect, msg) {
+  const fb = document.getElementById('feedback');
+  fb.className = 'feedback ' + (isCorrect ? 'correct' : 'wrong');
+  fb.innerHTML = msg;
+}
+
+// ===================== XP FLOAT ANIMATION =====================
+function spawnXPFloat(amount) {
+  const el = document.createElement('div');
+  el.className = 'xp-float';
+  el.textContent = `+${amount} XP`;
+  const xpEl = document.getElementById('xpCount');
+  const rect = xpEl.getBoundingClientRect();
+  el.style.left = rect.left + 'px';
+  el.style.top = rect.top + 'px';
+  document.body.appendChild(el);
+  el.addEventListener('animationend', () => el.remove());
+}
+
+// ===================== ACHIEVEMENTS =====================
+const ACHIEV_DATA = [
+  { id: 'first', icon: '🌟', name: 'Первый ответ!', check: () => state.totalAnswered >= 1 },
+  { id: 'streak3', icon: '🔥', name: 'Серия 3', check: () => state.maxStreak >= 3 },
+  { id: 'streak5', icon: '🔥🔥', name: 'Серия 5', check: () => state.maxStreak >= 5 },
+  { id: 'streak10', icon: '💥', name: 'Серия 10', check: () => state.maxStreak >= 10 },
+  { id: 'total10', icon: '📚', name: '10 заданий', check: () => state.totalAnswered >= 10 },
+  { id: 'total50', icon: '🎓', name: '50 заданий', check: () => state.totalAnswered >= 50 },
+  { id: 'alltopics', icon: '🗺️', name: 'Все темы', check: () => state.topicsTriedSet.length >= 6 },
+  { id: 'stars5', icon: '⭐⭐', name: '5 звёзд', check: () => state.stars >= 5 },
+  { id: 'level3', icon: '🚀', name: 'Уровень 3', check: () => state.level >= 3 },
+];
+
+function checkAchievements() {
+  ACHIEV_DATA.forEach(a => {
+    if (!state.achievements.includes(a.id) && a.check()) {
+      state.achievements.push(a.id);
+      showToast(a.icon, 'Достижение!', a.name);
+      updateAchievementsGrid();
+    }
+  });
+}
+
+function showToast(icon, title, desc) {
+  const container = document.getElementById('toastContainer');
+  const toast = document.createElement('div');
+  toast.className = 'toast';
+  toast.innerHTML = `
+    <div class="toast-icon">${icon}</div>
+    <div class="toast-content">
+      <div class="toast-title">${title}</div>
+      <div class="toast-desc">${desc}</div>
+    </div>
+  `;
+  container.appendChild(toast);
+  // Stack toasts
+  const existing = container.querySelectorAll('.toast');
+  existing.forEach((t, i) => { t.style.top = (80 + i * 80) + 'px'; });
+
+  setTimeout(() => toast.classList.add('show'), 50);
+  setTimeout(() => {
+    toast.classList.remove('show');
+    toast.addEventListener('transitionend', () => toast.remove());
+  }, 3500);
+}
+
+function updateAchievementsGrid() {
+  const grid = document.getElementById('achievementsGrid');
+  grid.innerHTML = '';
+  ACHIEV_DATA.forEach(a => {
+    const earned = state.achievements.includes(a.id);
+    const div = document.createElement('div');
+    div.className = 'achievement' + (earned ? ' earned' : '');
+    div.innerHTML = `<div class="achievement-icon">${a.icon}</div><div class="achievement-name">${a.name}</div>`;
+    grid.appendChild(div);
+  });
+}
+
+// ===================== STATS DISPLAY =====================
+function updateStatsDisplay() {
+  document.getElementById('starCount').textContent = state.stars;
+  document.getElementById('xpCount').textContent = state.xp;
+  document.getElementById('levelBadge').textContent = 'Ур.' + state.level;
+
+  // XP bar
+  const pct = Math.min(100, (state.xp / (state.level * 100)) * 100);
+  document.getElementById('xpBarFill').style.width = pct + '%';
+
+  // Streak
+  const sd = document.getElementById('streakDisplay');
+  if (state.streak >= 3) {
+    sd.style.display = 'flex';
+    document.getElementById('streakCount').textContent = state.streak;
+  } else {
+    sd.style.display = 'none';
+  }
+}
+
+function updateProgressDisplay() {
+  TOPICS.forEach(t => {
+    const p = state.progress[t];
+    const el = document.getElementById('prog-' + t);
+    el.textContent = `${p.correct}/${p.total}`;
+    const pct = p.total > 0 ? p.correct / p.total : -1;
+    el.className = 'topic-progress' + (pct < 0 ? '' : pct >= 0.8 ? ' good' : pct >= 0.4 ? ' ok' : ' bad');
+  });
+}
+
+// ===================== CHART =====================
+let progressChart = null;
+
+function updateChart() {
+  const labels = ['📏', '🍕', '⚖️', '➕', '➖', '✂️'];
+  const correct = TOPICS.map(t => state.progress[t].correct);
+  const total = TOPICS.map(t => state.progress[t].total);
+
+  const ctx = document.getElementById('progressChart').getContext('2d');
+
+  if (progressChart) {
+    progressChart.data.datasets[0].data = correct;
+    progressChart.data.datasets[1].data = total;
+    progressChart.update();
+    return;
+  }
+
+  progressChart = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [
+        {
+          label: 'Правильно',
+          data: correct,
+          backgroundColor: 'rgba(201,168,76,0.85)',
+          borderRadius: 6,
+          borderSkipped: false,
+        },
+        {
+          label: 'Всего',
+          data: total,
+          backgroundColor: 'rgba(255,255,255,0.07)',
+          borderRadius: 6,
+          borderSkipped: false,
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: true,
+      plugins: {
+        legend: {
+          labels: { color: '#7A7870', font: { size: 11 } }
+        }
+      },
+      scales: {
+        x: {
+          ticks: { color: '#7A7870', font: { size: 13 } },
+          grid: { color: 'rgba(255,255,255,0.04)' }
+        },
+        y: {
+          ticks: { color: '#7A7870', beginAtZero: true, precision: 0 },
+          grid: { color: 'rgba(255,255,255,0.04)' }
+        }
+      }
+    }
+  });
+}
+
+// ===================== INIT =====================
+function init() {
+  loadState();
+
+  // Set difficulty buttons
+  document.querySelectorAll('.diff-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.diff === state.difficulty);
+  });
+
+  // Set active topic button
+  document.querySelectorAll('.topic-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.topic === state.currentTopic);
+  });
+
+  document.getElementById('exerciseTitle').textContent = {
+    numberline: '📏 Числовая прямая',
+    whatfrac: '🍕 Что такое дробь',
+    compare: '⚖️ Сравнение дробей',
+    add: '➕ Сложение дробей',
+    sub: '➖ Вычитание дробей',
+    reduce: '✂️ Сокращение дробей',
+  }[state.currentTopic];
+
+  updateStatsDisplay();
+  updateProgressDisplay();
+  updateAchievementsGrid();
+  generateQuestion();
+}
+
+window.addEventListener('load', init);
+
+// Redraw canvas on resize
+let resizeTimer;
+window.addEventListener('resize', () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => {
+    if (currentQ.type === 'numberline' && !currentQ.answered) {
+      drawNumberLine(false, -1, -1);
+    }
+  }, 200);
+});
+</script>
+</body>
+</html>
